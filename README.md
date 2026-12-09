@@ -1,3 +1,5 @@
+<div align="center">
+
 # TharunkumarK_Portfolio — Interactive Developer Showcase & Systems Architecture Portfolio
 
 [![React](https://img.shields.io/badge/Frontend-React_18-61DAFB?style=flat-square&logo=react)](https://react.dev/)
@@ -8,9 +10,12 @@
 
 **TharunkumarK_Portfolio** is the official production developer portfolio web application for Tharunkumar K. Deployed at [tharunkumark4743.netlify.app](https://tharunkumark4743.netlify.app/) (with pre-configured `netlify.toml` and `vercel.json`), it is a statically prerendered React 18 + Vite 6 showcase highlighting 7 flagship engineering projects (alongside 33 GitHub repositories tracked in `contributionData.ts`), architectural breakdowns, interactive 20-palette theming, command navigation, and a dedicated VSB Engineering College GitHub showcase route.
 
+
+</div>
+
 ---
 
-## Problem Statement & Context
+## 1. 📌 Problem Statement & Context
 
 Standard developer portfolio templates are generic and uninformative:
 - **Surface-Level Project Displays**: Most portfolios show simple project cards with screenshots and a generic 'View Demo' button without explaining architectural design decisions.
@@ -19,7 +24,7 @@ Standard developer portfolio templates are generic and uninformative:
 
 ---
 
-## Existing Solutions & Critical Gaps
+## 2. 🔍 Existing Solutions & Critical Gaps
 
 | Portfolio Platform | Architectural Depth | Delivery Mechanism | Verification Rigor |
 | :--- | :--- | :--- | :--- |
@@ -28,7 +33,7 @@ Standard developer portfolio templates are generic and uninformative:
 
 ---
 
-## Proposed Solution & Architectural Innovation
+## 3. 💡 Proposed Solution & Architectural Innovation
 
 The portfolio delivers a **Static-Prerendered Engineering Showcase**:
 - **Bright Slate Design & 20 Color Palettes**: Clean `bg-slate-50` visual system featuring 20 switchable color themes (`THEMES`), custom cursor spotlight, `TiltCard` interactions, and `CommandPalette` (`Ctrl+K`).
@@ -38,7 +43,7 @@ The portfolio delivers a **Static-Prerendered Engineering Showcase**:
 
 ---
 
-## Technical Approach & System Architecture
+## 4. ⚙️ Technical Approach & System Architecture
 
 ```mermaid
 flowchart TD
@@ -52,7 +57,7 @@ flowchart TD
     PortfolioView --> ChatBot["Client-Side AIChatbot (QA_DATABASE)"]
 ```
 
-### Component Deep-Dive & Execution Flow
+### 📐 High-Level Architectural Flowchart:
 
 1. **Build-Time SSR Prerendering (`src/entry-server.tsx`, `prerender.js`)**: Runs `vite build && vite build --ssr` followed by `node prerender.js` to serialize static HTML routes directly into `dist/` with JSON-LD SEO markup and Google Tag Manager support.
 2. **Interactive Client State (`src/App.tsx`, `src/constants.ts`)**: Manages theme palette selection across 20 presets, `Ctrl+K` `CommandPalette` search, 3D tilt cards (`TiltCard`), and client-side project filtering without requiring a backend database.
@@ -60,7 +65,7 @@ flowchart TD
 
 ---
 
-## Quantifiable Impact & Measurable Benefits
+## 5. 📈 Quantifiable Impact & Measurable Benefits
 
 - **Fast Initial Contentful Paint**: Build-time SSR HTML prerendering serves complete markup immediately before React hydration.
 - **High Recruiter Engagement**: Technical recruiters inspect architectural rationales, `Ctrl+K` quick-jump targets, and the dedicated VSB College GitHub showcase route in one place.
@@ -68,7 +73,7 @@ flowchart TD
 
 ---
 
-## Feasibility, Operational Viability & Scalability
+## 6. 🚀 Feasibility, Operational Viability & Scalability
 
 - **Continuous Deployment**: Automated git push deployments via Netlify and Vercel static build pipelines (`npm run build`).
 
