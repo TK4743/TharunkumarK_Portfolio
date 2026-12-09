@@ -44,12 +44,12 @@ The portfolio delivers a **Static-Prerendered Engineering Showcase**:
 flowchart TD
     Visitor["Recruiter / Technical Lead"] --> CDN["Netlify / Vercel Static CDN Edge"]
     CDN --> HTML["Prerendered Static HTML (Vite 6 SSR via prerender.js)"]
-    HTML --> ReactApp["React 18 Client Hydration (`src/App.tsx`)"]
-    ReactApp --> PortfolioView["Main Portfolio View (`/`)"]
-    ReactApp --> VsbView["VSB Showcase Route (`/vsb-engineering-college-github-profiles/`)"]
+    HTML --> ReactApp["React 18 Client Hydration (src/App.tsx)"]
+    ReactApp --> PortfolioView["Main Portfolio View (/)"]
+    ReactApp --> VsbView["VSB Showcase Route (/vsb-engineering-college-github-profiles/)"]
     PortfolioView --> FilterProjects["4-Category Project Grid (7 Flagship Projects)"]
-    PortfolioView --> ThemeCmd["20-Palette Theme Switcher & Command Palette (`Ctrl+K`)"]
-    PortfolioView --> ChatBot["Client-Side `AIChatbot` (`QA_DATABASE`)"]
+    PortfolioView --> ThemeCmd["20-Palette Theme Switcher & Command Palette (Ctrl+K)"]
+    PortfolioView --> ChatBot["Client-Side AIChatbot (QA_DATABASE)"]
 ```
 
 ### Component Deep-Dive & Execution Flow
