@@ -311,6 +311,49 @@ export const PROJECTS: Project[] = [
       'Engineered multi-tier RBAC authorization models, constructed isolated language runtime sandboxes, implemented in-memory directory caching strategies, and architected resilient multi-node transactional communication pools.'
   },
   {
+    title: 'SecureMailScope — Email Security & Cryptographic Posture Analyzer',
+    description:
+      'Full-stack email security assessment platform and Manifest V3 browser extension that audits domain-level email authentication, transport encryption, and cryptographic posture in real time.',
+    longDescription:
+      'SecureMailScope is a full-stack email security assessment platform and Manifest V3 browser extension that audits domain-level email authentication, transport encryption, and cryptographic posture in real time.\n\nIt combines an SSRF-hardened FastAPI + SQLAlchemy backend with strict public-IP pinning (network_guard), live SMTP STARTTLS probing, X.509/OpenPGP cryptographic inspection, .eml/.pcap artifact analysis, local LLM remediation guidance via Ollama (llama3.1:8b) with offline fallback, and a Chrome/Edge MV3 extension for instant webmail auditing.',
+    date: 'Dec 2026',
+    link: 'https://tkmail.vercel.app',
+    githubLink: 'https://github.com/Tharun4743/SecureMailScope',
+    tags: [
+      'Python',
+      'FastAPI',
+      'SQLAlchemy',
+      'PostgreSQL / SQLite',
+      'Pydantic',
+      'dnspython',
+      'cryptography',
+      'pyOpenSSL',
+      'ReportLab',
+      'PyJWT',
+      'bcrypt',
+      'JavaScript (Manifest V3)',
+      'Chrome / Edge Extension',
+      'Ollama (llama3.1:8b)',
+      'pytest',
+      'Vercel',
+      'Docker'
+    ],
+    category: 'fullstack',
+    status: 'Live Production',
+    features: [
+      'DNS & Email Authentication Auditing: Automated inspection of SPF (including lookup-limit and cycle detection), DKIM (RSA/Ed25519 key strength), DMARC, and MTA-STS policies.',
+      'Transport & Certificate Analysis: Live SMTP STARTTLS probing, cipher suite classification, X.509 certificate validation, OpenPGP key inspection, and .eml/.pcap artifact analysis.',
+      'SSRF-Hardened Backend: FastAPI + SQLAlchemy backend with strict public-IP pinning (network_guard), RBAC/JWT authentication, and PostgreSQL/Supabase RLS support.',
+      'AI Security Advisor & Reporting: Local LLM integration (Ollama) with offline fallback for remediation guidance, plus exportable PDF (ReportLab), JSON, and CSV reports.',
+      'Browser Extension (Chrome / Edge MV3): Real-time domain/sender auditing directly from webmail with live findings, history, and one-click report downloads.'
+    ],
+    architecture:
+      'SSRF-hardened FastAPI + SQLAlchemy backend with strict public-IP pinning (network_guard), RBAC/JWT + bcrypt authentication, PostgreSQL/Supabase RLS & SQLite support, Ollama (llama3.1:8b) local AI advisor with offline fallback, ReportLab PDF/JSON/CSV reporting, and a Chrome/Edge Manifest V3 extension.',
+    myRole: 'Full Stack & Security Systems Engineer',
+    impact:
+      'Verified with 44 automated unit & integration tests (pytest) and deployed live on Vercel & Docker for real-time domain and webmail cryptographic posture auditing.'
+  },
+  {
     title: 'FINDORA AI',
     description:
       'Autonomous Campus Lost & Found Intelligence Network with multimodal correlation and zero-knowledge ownership verification. 3rd Prize Winner at 8-Hour AIML Hackathon.',

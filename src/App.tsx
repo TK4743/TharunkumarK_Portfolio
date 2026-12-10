@@ -260,58 +260,70 @@ const Nav: React.FC<NavProps> = ({ onOpenPalette }) => {
 
 const CustomCursor: React.FC = () => {
   const cursorRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = cursorRef.current;
-    if (!el) return;
+    const ring = ringRef.current;
+    if (!el || !ring) return;
 
-    let rAF: number | null = null;
     let isHoveringInteractive = false;
+    let isVisible = false;
+    let lastTarget: EventTarget | null = null;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (rAF !== null) return;
-      rAF = requestAnimationFrame(() => {
-        rAF = null;
-        el.style.transform = `translate3d(${e.clientX - 18}px, ${e.clientY - 18}px, 0px)`;
+    const handlePointerMove = (e: PointerEvent) => {
+      el.style.transform = `translate3d(${e.clientX - 18}px, ${e.clientY - 18}px, 0)`;
 
-        if (el.style.display === 'none') {
-          el.style.display = 'block';
-        }
+      if (!isVisible) {
+        isVisible = true;
+        el.style.opacity = '1';
+      }
 
+      if (e.target !== lastTarget) {
+        lastTarget = e.target;
         const target = e.target as HTMLElement | null;
-        const isInteractive = Boolean(target && (target.tagName === 'A' || target.tagName === 'BUTTON' || target.tagName === 'INPUT' || target.closest('a, button, input, textarea, [role="button"]')));
+        const isInteractive = Boolean(
+          target &&
+            (target.tagName === 'A' ||
+              target.tagName === 'BUTTON' ||
+              target.tagName === 'INPUT' ||
+              target.closest('a, button, input, textarea, [role="button"]'))
+        );
 
         if (isInteractive !== isHoveringInteractive) {
           isHoveringInteractive = isInteractive;
-          if (isInteractive) {
-            el.classList.add('scale-150', 'border-[2.5px]');
-            el.style.boxShadow = '0 0 30px var(--theme-glow), 0 0 50px var(--theme-glow)';
-          } else {
-            el.classList.remove('scale-150', 'border-[2.5px]');
-            el.style.boxShadow = '0 0 15px var(--theme-glow)';
-          }
+          ring.style.transform = isInteractive ? 'scale(1.45)' : 'scale(1)';
         }
-      });
+      }
     };
 
-    const handleMouseDown = () => el.classList.add('scale-75');
-    const handleMouseUp = () => el.classList.remove('scale-75');
-    const handleMouseLeave = () => { el.style.display = 'none'; };
-    const handleMouseEnter = () => { el.style.display = 'block'; };
+    const handlePointerDown = () => {
+      ring.style.transform = 'scale(0.8)';
+    };
+    const handlePointerUp = () => {
+      ring.style.transform = isHoveringInteractive ? 'scale(1.45)' : 'scale(1)';
+    };
+    const handleMouseLeave = () => {
+      isVisible = false;
+      el.style.opacity = '0';
+    };
+    const handleMouseEnter = () => {
+      isVisible = true;
+      el.style.opacity = '1';
+    };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    window.addEventListener('pointerup', handlePointerUp, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('mouseenter', handleMouseEnter);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mousedown', handleMouseDown);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
-      if (rAF !== null) cancelAnimationFrame(rAF);
     };
   }, []);
 
@@ -319,12 +331,17 @@ const CustomCursor: React.FC = () => {
     <div className="hidden lg:block pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
       <div
         ref={cursorRef}
-        className="fixed top-0 left-0 w-9 h-9 rounded-full bg-transparent border-2 border-theme shadow-[0_0_15px_var(--theme-glow)] will-change-transform scale-100 transition-[scale,border-width,box-shadow] duration-100 ease-out"
+        className="fixed top-0 left-0 w-9 h-9 will-change-transform transition-opacity duration-150"
         style={{
-          display: 'none',
-          transform: 'translate3d(-100px, -100px, 0px)'
+          opacity: 0,
+          transform: 'translate3d(-100px, -100px, 0)'
         }}
-      />
+      >
+        <div
+          ref={ringRef}
+          className="w-full h-full rounded-full bg-transparent border-2 border-theme shadow-[0_0_12px_var(--theme-glow)] transition-transform duration-100 ease-out will-change-transform"
+        />
+      </div>
     </div>
   );
 };
@@ -375,17 +392,19 @@ const CountUp: React.FC<{ value: number; suffix?: string; duration?: number }> =
 const TiltCard: React.FC<{ children: React.ReactNode; className?: string; onClick?: () => void }> = ({ children, className = '', onClick }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const rAFRef = useRef<number | null>(null);
+  const latestCoordsRef = useRef({ clientX: 0, clientY: 0 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    latestCoordsRef.current = { clientX: e.clientX, clientY: e.clientY };
 
     if (rAFRef.current !== null) return;
     rAFRef.current = requestAnimationFrame(() => {
       rAFRef.current = null;
+      const el = cardRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const x = latestCoordsRef.current.clientX - rect.left;
+      const y = latestCoordsRef.current.clientY - rect.top;
       el.style.setProperty('--card-x', `${x}px`);
       el.style.setProperty('--card-y', `${y}px`);
     });
@@ -980,12 +999,20 @@ const SpotlightBackground: React.FC = () => {
     if (!el) return;
 
     let rAF: number | null = null;
+    let latestX = -400;
+    let latestY = -400;
+
+    const updateSpotlight = () => {
+      rAF = null;
+      el.style.transform = `translate3d(${latestX - 400}px, ${latestY - 400}px, 0px)`;
+    };
+
     const handleMouseMove = (e: MouseEvent) => {
-      if (rAF !== null) return;
-      rAF = requestAnimationFrame(() => {
-        rAF = null;
-        el.style.background = `radial-gradient(400px at ${e.clientX}px ${e.clientY}px, var(--theme-glow), transparent 80%)`;
-      });
+      latestX = e.clientX;
+      latestY = e.clientY;
+      if (rAF === null) {
+        rAF = requestAnimationFrame(updateSpotlight);
+      }
     };
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
@@ -996,10 +1023,16 @@ const SpotlightBackground: React.FC = () => {
   }, []);
 
   return (
-    <div
-      ref={spotlightRef}
-      className="pointer-events-none fixed inset-0 z-30 opacity-40 hidden md:block"
-    />
+    <div className="pointer-events-none fixed inset-0 z-30 opacity-40 hidden md:block overflow-hidden">
+      <div
+        ref={spotlightRef}
+        className="w-[800px] h-[800px] rounded-full will-change-transform"
+        style={{
+          background: 'radial-gradient(circle, var(--theme-glow) 0%, transparent 70%)',
+          transform: 'translate3d(-400px, -400px, 0px)'
+        }}
+      />
+    </div>
   );
 };
 
