@@ -1005,50 +1005,7 @@ const HeroHighlightBadge: React.FC = () => {
   );
 };
 
-const SpotlightBackground: React.FC = () => {
-  const spotlightRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = spotlightRef.current;
-    if (!el) return;
-
-    let rAF: number | null = null;
-    let latestX = -400;
-    let latestY = -400;
-
-    const updateSpotlight = () => {
-      rAF = null;
-      el.style.transform = `translate3d(${latestX - 400}px, ${latestY - 400}px, 0px)`;
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      latestX = e.clientX;
-      latestY = e.clientY;
-      if (rAF === null) {
-        rAF = requestAnimationFrame(updateSpotlight);
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      if (rAF !== null) cancelAnimationFrame(rAF);
-    };
-  }, []);
-
-  return (
-    <div className="pointer-events-none fixed inset-0 z-30 opacity-40 hidden md:block overflow-hidden">
-      <div
-        ref={spotlightRef}
-        className="w-[800px] h-[800px] rounded-full will-change-transform"
-        style={{
-          background: 'radial-gradient(circle, var(--theme-glow) 0%, transparent 70%)',
-          transform: 'translate3d(-400px, -400px, 0px)'
-        }}
-      />
-    </div>
-  );
-};
+const SpotlightBackground: React.FC = () => null;
 
 const App: React.FC = () => {
   const [activeThemeIndex, setActiveThemeIndex] = useState(0);
