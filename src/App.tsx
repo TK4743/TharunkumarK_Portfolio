@@ -264,7 +264,7 @@ const CustomCursor: React.FC = () => {
   const cursorY = useMotionValue(-100);
   const cursorOpacity = useMotionValue(0);
 
-  const springConfig = { stiffness: 1000, damping: 45, mass: 0.15 };
+  const springConfig = { stiffness: 450, damping: 28, mass: 0.5 };
   const smoothX = useSpring(cursorX, springConfig);
   const smoothY = useSpring(cursorY, springConfig);
 
