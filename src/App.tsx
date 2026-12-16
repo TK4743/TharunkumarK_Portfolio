@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import {
   Github,
   Linkedin,
@@ -259,24 +259,30 @@ const Nav: React.FC<NavProps> = ({ onOpenPalette }) => {
 
 
 const CustomCursor: React.FC = () => {
-  const cursorRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const cursorX = useMotionValue(-100);
+  const cursorY = useMotionValue(-100);
+  const cursorOpacity = useMotionValue(0);
+
+  const springConfig = { stiffness: 1000, damping: 45, mass: 0.15 };
+  const smoothX = useSpring(cursorX, springConfig);
+  const smoothY = useSpring(cursorY, springConfig);
 
   useEffect(() => {
-    const el = cursorRef.current;
     const ring = ringRef.current;
-    if (!el || !ring) return;
+    if (!ring) return;
 
     let isHoveringInteractive = false;
     let isVisible = false;
     let lastTarget: EventTarget | null = null;
 
     const handlePointerMove = (e: PointerEvent) => {
-      el.style.transform = `translate3d(${e.clientX - 18}px, ${e.clientY - 18}px, 0)`;
+      cursorX.set(e.clientX - 18);
+      cursorY.set(e.clientY - 18);
 
       if (!isVisible) {
         isVisible = true;
-        el.style.opacity = '1';
+        cursorOpacity.set(1);
       }
 
       if (e.target !== lastTarget) {
@@ -305,44 +311,43 @@ const CustomCursor: React.FC = () => {
     };
     const handleMouseLeave = () => {
       isVisible = false;
-      el.style.opacity = '0';
+      cursorOpacity.set(0);
     };
     const handleMouseEnter = () => {
       isVisible = true;
-      el.style.opacity = '1';
+      cursorOpacity.set(1);
     };
 
-    const moveEvent = 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove';
-    window.addEventListener(moveEvent, handlePointerMove as EventListener, { passive: true });
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('mouseenter', handleMouseEnter);
 
     return () => {
-      window.removeEventListener(moveEvent, handlePointerMove as EventListener);
+      window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
     };
-  }, []);
+  }, [cursorX, cursorY, cursorOpacity]);
 
   return (
     <div className="hidden lg:block pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
-      <div
-        ref={cursorRef}
-        className="fixed top-0 left-0 w-9 h-9 will-change-transform transition-opacity duration-150"
+      <motion.div
+        className="fixed top-0 left-0 w-9 h-9 will-change-transform"
         style={{
-          opacity: 0,
-          transform: 'translate3d(-100px, -100px, 0)'
+          x: smoothX,
+          y: smoothY,
+          opacity: cursorOpacity
         }}
       >
         <div
           ref={ringRef}
           className="w-full h-full rounded-full bg-transparent border-2 border-theme transition-transform duration-100 ease-out will-change-transform"
         />
-      </div>
+      </motion.div>
     </div>
   );
 };
