@@ -270,42 +270,13 @@ const CustomCursor: React.FC = () => {
     let isHoveringInteractive = false;
     let isVisible = false;
     let lastTarget: EventTarget | null = null;
-    let targetX = -100;
-    let targetY = -100;
-    let currentX = -100;
-    let currentY = -100;
-    let rAF: number | null = null;
-
-    const animate = () => {
-      const dx = targetX - currentX;
-      const dy = targetY - currentY;
-      currentX += dx * 0.35;
-      currentY += dy * 0.35;
-
-      el.style.transform = `translate3d(${currentX - 18}px, ${currentY - 18}px, 0)`;
-
-      if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) {
-        rAF = requestAnimationFrame(animate);
-      } else {
-        currentX = targetX;
-        currentY = targetY;
-        el.style.transform = `translate3d(${currentX - 18}px, ${currentY - 18}px, 0)`;
-        rAF = null;
-      }
-    };
 
     const handlePointerMove = (e: PointerEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
+      el.style.transform = `translate3d(${e.clientX - 18}px, ${e.clientY - 18}px, 0)`;
 
       if (!isVisible) {
         isVisible = true;
-        currentX = targetX;
-        currentY = targetY;
-        el.style.transform = `translate3d(${currentX - 18}px, ${currentY - 18}px, 0)`;
         el.style.opacity = '1';
-      } else if (rAF === null) {
-        rAF = requestAnimationFrame(animate);
       }
 
       if (e.target !== lastTarget) {
