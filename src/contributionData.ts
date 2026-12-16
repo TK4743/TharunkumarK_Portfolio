@@ -24,8 +24,8 @@ export interface GitStats {
 }
 
 export const GITHUB_STATS: GitStats = {
-  "followers": 30,
-  "repos": 33,
+  "followers": 31,
+  "repos": 37,
   "commits": 6081,
   "totalContributions": 6266,
   "activeDays": 169,
