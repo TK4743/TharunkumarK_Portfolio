@@ -312,14 +312,15 @@ const CustomCursor: React.FC = () => {
       el.style.opacity = '1';
     };
 
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    const moveEvent = 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove';
+    window.addEventListener(moveEvent, handlePointerMove as EventListener, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('mouseenter', handleMouseEnter);
 
     return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener(moveEvent, handlePointerMove as EventListener);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       document.removeEventListener('mouseleave', handleMouseLeave);
@@ -339,7 +340,7 @@ const CustomCursor: React.FC = () => {
       >
         <div
           ref={ringRef}
-          className="w-full h-full rounded-full bg-transparent border-2 border-theme shadow-[0_0_12px_var(--theme-glow)] transition-transform duration-100 ease-out will-change-transform"
+          className="w-full h-full rounded-full bg-transparent border-2 border-theme transition-transform duration-100 ease-out will-change-transform"
         />
       </div>
     </div>
